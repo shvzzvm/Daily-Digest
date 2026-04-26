@@ -15,7 +15,7 @@ def get_STL_Cardinals_update():
 
     response = requests.get(url, params=params)
     data = response.json()
-    print(data) # Debugging line to check the structure of the response. see what we are getting back from the API request.
+    # print(data) # Debugging line to check the structure of the response. see what we are getting back from the API request.
 
     if data["totalGames"] == 0:
         return "No Cards Game Yesterday."
