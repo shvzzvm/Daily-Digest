@@ -1,36 +1,71 @@
+# Pick up the requests from the specified date range. In this case, we are looking for yesterday's game. We can adjust the date range as needed.
+
 import requests 
-from datetime import date, timedelta # Pick up the requests from the specified date range. In this case, we are looking for yesterday's game. We can adjust the date range as needed.
+from datetime import date, timedelta 
 
 def get_STL_Cardinals_update():
     url = "https://statsapi.mlb.com/api/v1/schedule"
 
-    yesterday = date.today() - timedelta(days=1)
+# Define Parameters: Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
+    
+    # Define the date range for the API request. We are looking for yesterday's game, so we will set the start and end dates to yesterday's date. Adjust the date range as needed to get the desired results.
+    
+    yesterday = date.today() - timedelta(days=1) #this is yesterday
+    today = date.today() #this is today
 
-    params = {
-        
+    # Yesterday's Result parameters for the API request. We are looking for the Cardinals game that took place yesterday. Adjust the parameters as needed to get the desired results.
+    
+    past_params = {
         "teamId": 138,
         "sportId": 1,
         "gameType": "R",
         "season": yesterday.year,
         "date":str(yesterday)
-
     }
 
-    response = requests.get(url, params=params)
-    data = response.json()
-    # print(data) # Use this for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
+    # Today's Schedule parameters for the API request. We are looking for the Cardinals game that is scheduled for today. Adjust the parameters as needed to get the desired results.
 
-    if data["totalGames"] == 0:
-        return "No Cards Game Yesterday."
+    today_params = {
+        "teamId": 138,
+        "sportId": 1,
+        "gameType": "R",
+        "season": today.year,
+        "date":str(today)
+    }
     
-    game = data["dates"][0]["games"][0]
-    home = game["teams"]["home"]
-    away = game["teams"]["away"]
-    home_team = home["team"]["name"]
-    away_team = away["team"]["name"]
-    home_score = home["score"]
-    away_score = away["score"]
-    status = game["status"]["detailedState"]
+    past_paramsresponse = requests.get(url, params=past_params)
+    past_data = past_paramsresponse.json()
 
-    result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status})"
-    return result
+    today_paramsresponse = requests.get(url, params=today_params)
+    today_data = today_paramsresponse.json()
+
+    #### print(data) #### Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
+
+# Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
+
+    if past_data["totalGames"] == 0:
+        return "No Cards Game Yesterday."
+    else:
+        game = past_data["dates"][0]["games"][0]
+        home = game["teams"]["home"]
+        away = game["teams"]["away"]
+        home_team = home["team"]["name"]
+        away_team = away["team"]["name"]
+        home_score = home["score"]
+        away_score = away["score"]
+        status = game["status"]["detailedState"]
+        yesterday_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status})"
+
+    # Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
+    if today_data["totalGames"] == 0:
+        return yesterday_result + "\nNo Cards Game Today."
+    else: 
+        game = today_data["dates"][0]["games"][0]
+        home = game["teams"]["home"]
+        away = game["teams"]["away"]
+        home_team = home["team"]["name"]
+        away_team = away["team"]["name"]
+        game_time = game["gameDate"]
+        today_result = f"{away_team} @ {home_team}: {game_time}"
+
+    return f"{yesterday_result}\n\n{today_result}"
