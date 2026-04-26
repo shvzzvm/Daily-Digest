@@ -55,6 +55,7 @@ def get_STL_Cardinals_update():
         away_score = away["score"]
         status = game["status"]["detailedState"]
         yesterday_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status})"
+        
 
     # Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
     if today_data["totalGames"] == 0:

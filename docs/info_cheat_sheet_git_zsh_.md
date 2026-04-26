@@ -25,8 +25,8 @@ So yes — create the branch, make your Cardinals changes, and all the other fil
 # Creating new branch: Travel to project (repository) folder and enter following command-line
 > git checkout -b feature/your-branch-name
 
-The conventions:
-git checkout -b — create and switch in one command
+*The conventions:*
+git checkout -b — create new branch and switch to it in one command
 feature/ — prefix for new features
 fix/ — prefix if you're fixing a bug
 all lowercase, hyphens not underscores, no spaces
