@@ -1,21 +1,24 @@
 import requests 
+from datetime import date, timedelta # Pick up the requests from the specified date range. In this case, we are looking for yesterday's game. We can adjust the date range as needed.
 
 def get_STL_Cardinals_update():
     url = "https://statsapi.mlb.com/api/v1/schedule"
-    
+
+    yesterday = date.today() - timedelta(days=1)
+
     params = {
         
         "teamId": 138,
         "sportId": 1,
         "gameType": "R",
-        "season": 2026,
-        "date": "2026-04-25"
+        "season": yesterday.year,
+        "date":str(yesterday)
 
     }
 
     response = requests.get(url, params=params)
     data = response.json()
-    # print(data) # Debugging line to check the structure of the response. see what we are getting back from the API request.
+    # print(data) # Use this for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
     if data["totalGames"] == 0:
         return "No Cards Game Yesterday."
