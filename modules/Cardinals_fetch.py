@@ -33,6 +33,9 @@ def get_STL_Cardinals_update():
         "date":str(today)
     }
     
+########## im gonna need to 
+
+
     past_paramsresponse = requests.get(url, params=past_params)
     past_data = past_paramsresponse.json()
 
@@ -54,10 +57,21 @@ def get_STL_Cardinals_update():
         home_score = home["score"]
         away_score = away["score"]
         status = game["status"]["detailedState"]
-        yesterday_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status})"
-        
+        if "Cardinals" in home_team: # Check to see if Cards were the home or away team
+            cards_score = home_score # If Cards @ home
+            opp_score = away_score # Opps have to be away
+        else:
+            cards_score = away_score 
+            opp_score = home_score
 
-    # Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
+        if cards_score > opp_score:
+            W_L = "That's A RedBird Winner! ♥️🙌🏾"
+        else:
+            W_L = "Birds took an L ☹️"
+        yesterday_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status}: {W_L})"
+
+
+      #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
     if today_data["totalGames"] == 0:
         return yesterday_result + "\nNo Cards Game Today."
     else: 
@@ -67,6 +81,17 @@ def get_STL_Cardinals_update():
         home_team = home["team"]["name"]
         away_team = away["team"]["name"]
         game_time = game["gameDate"]
-        today_result = f"{away_team} @ {home_team}: {game_time}"
+        status = game["status"]["detailedState"]
+        if "Cardinals" in home_team: # Check to see if Cards were the home or away team
+            cards_score = home_score # If Cards @ home
+            opp_score = away_score # Opps have to be away
+        else:
+            cards_score = away_score 
+            opp_score = home_score
 
+        if cards_score > opp_score:
+            W_L = "That's A RedBird Winner! ♥️🙌🏾"
+        else:
+            W_L = "Birds took an L ☹️"
+        today_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status}: {W_L})"
     return f"{yesterday_result}\n\n{today_result}"

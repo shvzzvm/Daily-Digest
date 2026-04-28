@@ -5,18 +5,21 @@ Description: This is a walkthrough of everything I had to do to get my modules/C
 
 # The Full Workflow
 Setting Up the Environment
+> Opened VS Code, created the Daily-Digest project folder inside ~/Niko/Coding Practice/Projects/
 
-Opened VS Code, created the Daily-Digest project folder inside ~/Niko/Coding Practice/Projects/
-Created a virtual environment (.venv) to keep project libraries isolated
-Created the file structure — main.py, modules/, and all the individual fetch files
-Added .gitignore immediately to protect secrets and junk files
+> Created a virtual environment (.venv) to keep project libraries isolated
+
+> Created the file structure — main.py, modules/, and all the individual fetch files
+> Added .gitignore immediately to protect secrets and junk files
 
 Connecting to GitHub
+> Initialized git locally with git init
 
-Initialized git locally with git init
-Configured your identity with git config --global user.name and git config --global user.email
-Created a private repo on GitHub and connected it with git remote add origin
-Made your first commit and push — the initial project structure landed on GitHub
+> Configured your identity with git config --global user.name and git config --global user.email
+
+> Created a private repo on GitHub and connected it with git remote add origin
+
+> Made your first commit and push — the initial project structure landed on GitHub
 
 Writing the First Module
 
@@ -54,14 +57,9 @@ You built a working live data fetcher, learned a complete professional git workf
 
 ---
 
-The Notification — Click "Never"
-VS Code detected that your parent folders (Projects, Niko, etc.) also contain git-trackable folders and is asking if you want to open those repos too. You don't. Click Never — you only ever want VS Code tracking Daily-Digest. This notification would keep popping up otherwise.
 
-Saving the Workflow Doc
-Great idea. Create a docs folder in your project for reference material like this. In the terminal:
-bashmkdir docs
-Then create a new file in VS Code — right click the docs folder in the sidebar, click New File, name it workflow-notes.md.
-Paste the full workflow summary in there and save it. It lives in your project, it's readable in VS Code with markdown preview (press Cmd+Shift+V), and it'll be on GitHub too.
+It lives in your project, it's readable in VS Code with markdown preview (press Cmd+Shift+V), and it'll be on GitHub too.
+
 This is actually a legitimate practice — developers keep docs/ folders in projects all the time for exactly this reason. You could also eventually add things like:
 
 How to run the script manually
