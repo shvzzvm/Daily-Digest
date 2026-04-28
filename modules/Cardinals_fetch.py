@@ -33,7 +33,7 @@ def get_STL_Cardinals_update():
         "date":str(today)
     }
     
-########## im gonna need to 
+########## im gonna need to change/add some of the info i want to fetch from MLB.
 
 
     past_paramsresponse = requests.get(url, params=past_params)
