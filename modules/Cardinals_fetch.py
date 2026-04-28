@@ -68,7 +68,7 @@ def get_STL_Cardinals_update():
             W_L = "That's A RedBird Winner! ♥️🙌🏾"
         else:
             W_L = "Birds took an L ☹️"
-        yesterday_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status}: {W_L})"
+        yesterday_result = f"Ayer: {away_team} @ {home_team}: {away_score}-{home_score}\n({status}: {W_L})"
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
@@ -93,5 +93,5 @@ def get_STL_Cardinals_update():
             W_L = "That's A RedBird Winner! ♥️🙌🏾"
         else:
             W_L = "Birds took an L ☹️"
-        today_result = f"{away_team} @ {home_team}: {away_score}-{home_score} ({status}: {W_L})"
-    return f"{yesterday_result}\n\n{today_result}"
+        today_result = f"Hoy: {away_team} @ {home_team}: {away_score}-{home_score}\n({status}: {W_L})"
+    return f"{yesterday_result}\n\n\n{today_result}"
