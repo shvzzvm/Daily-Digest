@@ -67,7 +67,7 @@ def get_STL_Cardinals_update():
         if cards_score > opp_score:
             W_L = "That's A RedBird Winner! ♥️🙌🏾"
         else:
-            W_L = "Birds took an L ☹️"
+            W_L = "Birds Took a L ☹️"
         yesterday_result = f"Ayer: {away_team} @ {home_team}: {away_score}-{home_score}\n({status}: {W_L})"
 
 
