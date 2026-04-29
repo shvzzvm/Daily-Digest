@@ -84,31 +84,21 @@ def get_STL_Cardinals_update():
         game = today_data["dates"][0]["games"][0]
         home = game["teams"]["home"]
         away = game["teams"]["away"]
-        home_team = home["team"]["name"]
-        away_team = away["team"]["name"]
+        today_home_team = home["team"]["name"]
+        today_away_team = away["team"]["name"]
         today_home_score = home["score"]
         today_away_score = away["score"]
-
         game_time = game["gameDate"]
         status = game["status"]["detailedState"]
+        today_status = status["detailedState"]
        
-    if  "Final" in status:
-        
-        if "Cardinals" in home_team: # Check to see if Cards were the home or away team
-            cards_score = today_home_score # If Cards @ home
-            opp_score = today_away_score # Opps have to be away
-        else:
-            cards_score = today_away_score 
-            opp_score = today_home_score
+    #if  "Final" in status:
+    #elif "In Progress" in status:
+    #elif "Scheduled" in status:
 
-        if cards_score > opp_score:
-            W_L = "That's A RedBird Winner! ♥️🙌🏾"
-        else:
-            W_L = "Birds took an L ☹️"
- 
 
-            today_result = f"Hoy: {away_team} @ {home_team}: {today_away_score}-{today_home_score}\n({status}: {W_L})"
+        today_status = f"Hoy: {today_away_team} @ {today_home_team}: {today_away_score}-{today_home_score}\n({status}: {W_L})"
 
-    return f"{yesterday_result}\n\n\n{today_result}"
+    return f"{yesterday_result}\n\n\n{today_status}"
 
 print(get_STL_Cardinals_update())
