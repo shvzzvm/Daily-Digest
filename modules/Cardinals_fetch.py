@@ -63,6 +63,7 @@ def get_STL_Cardinals_update():
         home_score = home["score"]
         away_score = away["score"]
         status = game["status"]["detailedState"]
+        
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
             opp_score = away_score # Opps have to be away
@@ -71,7 +72,7 @@ def get_STL_Cardinals_update():
             opp_score = home_score
 
         if cards_score > opp_score:
-            W_L = "That's A RedBird Winner! ♥️🙌🏾"
+            W_L = "That's A RedBird Winner!♥️🙌🏾"
         else:
             W_L = "Birds Took a L ☹️"
         yesterday_result = f"Ayer: {away_team} @ {home_team}: {away_score}-{home_score}\n({status}: {W_L})"
@@ -90,15 +91,29 @@ def get_STL_Cardinals_update():
         today_away_score = away["score"]
         game_time = game["gameDate"]
         status = game["status"]["detailedState"]
-        today_status = status["detailedState"]
-       
-    #if  "Final" in status:
-    #elif "In Progress" in status:
-    #elif "Scheduled" in status:
+        today_status = status
+        message = "Go RedBirds!❤️‍🔥🙌🏾" #custom message for in progress games
+        message_scheduled = "Fly High RedBirds🙌🏾" #custom message for scheduled games
+        
+        if "Cardinals" in home_team: # Check to see if Cards were the home or away team
+            cards_score = home_score # If Cards @ home
+            opp_score = away_score # Opps have to be away
+        else:
+            cards_score = away_score 
+            opp_score = home_score
+        
+        if cards_score > opp_score:
+            today_W_L = "That's A RedBird Winner!♥️🙌🏾"
+        else:
+            today_W_L = "Birds Took a L ☹️"
 
-
-        today_status = f"Hoy: {today_away_team} @ {today_home_team}: {today_away_score}-{today_home_score}\n({status}: {W_L})"
-
+        if "In Progress" in status: # Change message and output format depending on game status
+            today_status = f"Hoy: {today_status}: {today_away_team} @ {today_home_team}:\n({today_away_score}-{today_home_score}: {message})"
+        elif "Scheduled" in status:
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}: {game_time} {message_scheduled}"
+        else: today_status = f"Hoy: {today_away_team} @ {today_home_team} {today_status}:\n({today_away_score}-{today_home_score} {today_W_L})"
+        
     return f"{yesterday_result}\n\n\n{today_status}"
 
 print(get_STL_Cardinals_update())
+
