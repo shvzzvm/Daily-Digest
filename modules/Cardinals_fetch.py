@@ -42,6 +42,8 @@ def get_STL_Cardinals_update():
     today_paramsresponse = requests.get(url, params=today_params)
     today_data = today_paramsresponse.json()
 
+    #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
+
     #### print(data) #### Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
 # Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
@@ -55,7 +57,6 @@ def get_STL_Cardinals_update():
         boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" 
         past_boxscore = requests.get(boxscore_url)
         past_boxscore_data = past_boxscore.json()
-        #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
 
         home = game["teams"]["home"]
         away = game["teams"]["away"]
@@ -64,7 +65,7 @@ def get_STL_Cardinals_update():
         home_score = home["score"]
         away_score = away["score"]
         status = game["status"]["detailedState"]
-        past_boxscore_data = 
+        boxscore = past_boxscore_data["teams"]["players"]
         
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
