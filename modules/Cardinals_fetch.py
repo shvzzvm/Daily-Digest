@@ -55,6 +55,7 @@ def get_STL_Cardinals_update():
         boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" 
         past_boxscore = requests.get(boxscore_url)
         past_boxscore_data = past_boxscore.json()
+        #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
 
         home = game["teams"]["home"]
         away = game["teams"]["away"]
@@ -63,6 +64,7 @@ def get_STL_Cardinals_update():
         home_score = home["score"]
         away_score = away["score"]
         status = game["status"]["detailedState"]
+        past_boxscore_data = 
         
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
@@ -75,7 +77,7 @@ def get_STL_Cardinals_update():
             W_L = "That's A RedBird Winner!♥️🙌🏾"
         else:
             W_L = "Birds Took a L ☹️"
-        yesterday_result = f"Ayer: {away_team} @ {home_team}: {away_score}-{home_score}\n({status}: {W_L})"
+        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}"
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
@@ -108,10 +110,10 @@ def get_STL_Cardinals_update():
             today_W_L = "Birds Took a L ☹️"
 
         if "In Progress" in status: # Change message and output format depending on game status
-            today_status = f"Hoy: {today_status}: {today_away_team} @ {today_home_team}:\n({today_away_score}-{today_home_score}: {message})"
+            today_status = f"Hoy: {today_status}: {today_away_team} @ {today_home_team}: {today_away_score}-{today_home_score}: {message}"
         elif "Scheduled" in status:
             today_status = f"Hoy: {today_away_team} @ {today_home_team}: {game_time} {message_scheduled}"
-        else: today_status = f"Hoy: {today_away_team} @ {today_home_team} {today_status}:\n({today_away_score}-{today_home_score} {today_W_L})"
+        else: today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"
         
     return f"{yesterday_result}\n\n\n{today_status}"
 
