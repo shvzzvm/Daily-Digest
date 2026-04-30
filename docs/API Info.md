@@ -1,5 +1,8 @@
 # API Necessities
 
+[APIs Explained Clearly](https://youtu.be/bxuYDT-BWaI?si=vfE_p4rF_GBD6hQN)
+
+#Example from Cardinals_fetch.py:
 boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_pk}/boxscore"
 past_boxscore = requests.get(boxscore_url)
 past_boxscore_data = past_boxscore.json()
