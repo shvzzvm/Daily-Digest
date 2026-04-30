@@ -41,6 +41,7 @@ def get_STL_Cardinals_update():
 
     today_paramsresponse = requests.get(url, params=today_params)
     today_data = today_paramsresponse.json()
+    
 
     #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
 
@@ -65,7 +66,16 @@ def get_STL_Cardinals_update():
         home_score = home["score"]
         away_score = away["score"]
         status = game["status"]["detailedState"]
-        boxscore = past_boxscore_data["teams"]["players"]
+        past_boxscore_home = past_boxscore_data["teams"]["home"]["players"]
+        past_boxscore_away = past_boxscore_data["teams"]["away"]["players"]
+        all_players = {**past_boxscore_home, **past_boxscore_away}
+
+        for players in all_players.values():
+            if players["parentTeamId"] != 138:
+                continue
+            if "hits" in players["stats"]["batting"]:
+                print(players["person"]["fullName"])
+                print(players["stats"]["batting"]["hits"])
         
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
@@ -111,9 +121,9 @@ def get_STL_Cardinals_update():
             today_W_L = "Birds Took a L ☹️"
 
         if "In Progress" in status: # Change message and output format depending on game status
-            today_status = f"Hoy: {today_status}: {today_away_team} @ {today_home_team}: {today_away_score}-{today_home_score}: {message}"
-        elif "Scheduled" in status:
-            today_status = f"Hoy: {today_away_team} @ {today_home_team}: {game_time} {message_scheduled}"
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"
+        elif "Pre-Game" in status:
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{game_time} {message_scheduled}"
         else: today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"
         
     return f"{yesterday_result}\n\n\n{today_status}"
