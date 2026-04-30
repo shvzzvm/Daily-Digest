@@ -71,20 +71,20 @@ def get_STL_Cardinals_update():
         all_players = {**past_boxscore_home, **past_boxscore_away}
         stl_batters = []
         
-        for players in all_players.values():
-            if players["parentTeamId"] != 138:
-                continue
-            if "hits" in players["stats"]["batting"]:
-                stl_batters.append({"name": players["person"]["fullName"],
-                                    "hits": players["stats"]["batting"]["hits"],
-                                    "atBats": players["stats"]["batting"]["atBats"]})
+        #for players in all_players.values():
+            #if players["parentTeamId"] != 138:
+                #continue
+            #if "hits" in players["stats"]["batting"]:
+                #stl_batters.append({"name": players["person"]["fullName"],
+                                    #"hits": players["stats"]["batting"]["hits"],
+                                    #"atBats": players["stats"]["batting"]["atBats"]})
                                     #"avg": players["stats"]["batting"]["avg"],
                                     #"rbi": players["stats"]["batting"]["rbi"],
                                     #"runs": players["stats"]["batting"]["runs"],
                                     #"homeRuns": players["stats"]["batting"]["homeRuns"],
                                     #"strikOuts": players["stats"]["batting"]["strikOuts"],
                                     #"totalBases": players["stats"]["batting"]["totalBases"]})
-                print(stl_batters)
+                #print(stl_batters)
 
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
