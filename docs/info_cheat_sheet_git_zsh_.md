@@ -31,14 +31,21 @@ all lowercase, hyphens not underscores, no spaces)
 ---
 ---
 ---
-#Initializing a new git repo in an existing  local folder and connect it to a newly created GitHub Repository
+# Initializing a new git repo in an existing  local folder and connect it to a newly created GitHub Repository
 
 cd path/to/your/folder
+---
 git init
+---
 git add .
+---
 git commit -m "Initial commit"
+---
 git remote add origin https://github.com/yourusername/your-new-repo.git
+---
 git push -u origin main
+---
+DONE.
 ---
 ---
 ---
