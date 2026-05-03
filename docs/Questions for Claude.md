@@ -26,3 +26,12 @@ editor.load(ourDraft);
 ```
 
 i know that this is javascript (i may be interested in learning it as well if it could be useful for me) and we are writing our modules in python and currently have a [main.py](http://main.py) that sends the game status information to a new note in drafts. is there anyway to combine them so that the content goes to the note that this script makes in drafts? additionally can i alter this script to make it automatically make a note for me each morning (because remember i plan to use cron to automate the daily-digest scripts)
+
+--------
+okay I’ve changed my mind. first things first, my Cardinals info gets appended to a NEW note in Drafts. I want to append it to my Drafts note that is made with the drafts daily note action (above) 
+
+
+
+
+
+
