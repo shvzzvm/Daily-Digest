@@ -1,10 +1,10 @@
 # Pick up the requests from the specified date range. In this case, we are looking for yesterday's game. We can adjust the date range as needed.
 
-import requests 
-from datetime import date, timedelta 
+import requests  # imports the requests library so we can fetch data from the web
+from datetime import date, timedelta  # imports date and timedelta from Python's datetime module for working with dates
 
-def get_STL_Cardinals_update():
-    url = "https://statsapi.mlb.com/api/v1/schedule"
+def get_STL_Cardinals_update(): # Function to fetch the latest update for the St. Louis Cardinals
+    url = "https://statsapi.mlb.com/api/v1/schedule"    # The URL for the MLB API endpoint
 
 # Define Parameters: Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
     
@@ -15,32 +15,32 @@ def get_STL_Cardinals_update():
 
     # Yesterday's Result parameters for the API request. We are looking for the Cardinals game that took place yesterday. Adjust the parameters as needed to get the desired results.
     
-    past_params = {
-        "teamId": 138,
-        "sportId": 1,
-        "gameType": "R",
-        "season": yesterday.year,
-        "date":str(yesterday)
+    past_params = {     # Parameters for yesterday's game.
+        "teamId": 138,  # The ID for the St. Louis Cardinals
+        "sportId": 1,   # The ID for the sport (MLB)
+        "gameType": "R",    # The type of game (Regular Season)
+        "season": yesterday.year,   # The season
+        "date":str(yesterday)   # The date of the game
     }
 
     # Today's Schedule parameters for the API request. We are looking for the Cardinals game that is scheduled for today. Adjust the parameters as needed to get the desired results.
 
-    today_params = {
-        "teamId": 138,
-        "sportId": 1,
-        "gameType": "R",
-        "season": today.year,
-        "date":str(today)
+    today_params = {    # Parameters for today's game.
+        "teamId": 138,  # The ID for the St. Louis Cardinals
+        "sportId": 1,   # The ID for the sport (MLB)
+        "gameType": "R",    # The type of game (Regular Season)
+        "season": today.year,   # The season
+        "date":str(today)   # The date of the game
     }
     
 ########## im gonna need to change/add some of the info i want to fetch from MLB.
 
 
-    past_paramsresponse = requests.get(url, params=past_params)
-    past_data = past_paramsresponse.json()
+    past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
+    past_data = past_paramsresponse.json()                          # Parse the JSON response
 
-    today_paramsresponse = requests.get(url, params=today_params)
-    today_data = today_paramsresponse.json()
+    today_paramsresponse = requests.get(url, params=today_params)   # Make the API request for today's game
+    today_data = today_paramsresponse.json()                        # Parse the JSON response
     
 
     #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
@@ -49,93 +49,110 @@ def get_STL_Cardinals_update():
 
 # Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
 
-    if past_data["totalGames"] == 0:
-        return "No Cards Game Yesterday."
-    else:
-        game = past_data["dates"][0]["games"][0]
-        game_Pk = game["gamePk"]
+    if past_data["totalGames"] == 0:    # If there are no games for yesterday
+        return "No Cards Game Yesterday."   # Return a message if no games were found for yesterday
+    else:                                       # If there are games for yesterday
+        game = past_data["dates"][0]["games"][0]    # Get the first game from the list of games
+        game_Pk = game["gamePk"]                     # Get the game ID
 
-        boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" 
-        past_boxscore = requests.get(boxscore_url)
-        past_boxscore_data = past_boxscore.json()
+        boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" # Build the URL for the boxscore
+        past_boxscore = requests.get(boxscore_url)      # Make the API request for the boxscore
+        past_boxscore_data = past_boxscore.json()       # Parse the JSON response
 
-        home = game["teams"]["home"]
-        away = game["teams"]["away"]
-        home_team = home["team"]["name"]
-        away_team = away["team"]["name"]
-        home_score = home["score"]
-        away_score = away["score"]
-        status = game["status"]["detailedState"]
-        past_boxscore_home = past_boxscore_data["teams"]["home"]["players"]
-        past_boxscore_away = past_boxscore_data["teams"]["away"]["players"]
-        all_players = {**past_boxscore_home, **past_boxscore_away}
-        stl_batters = []
+        home = game["teams"]["home"]                    # Get the home team
+        away = game["teams"]["away"]                    # Get the away team
+        home_team = home["team"]["name"]            # Get the home team name
+        away_team = away["team"]["name"]            # Get the away team name
+        home_score = home["score"]                  # Get the home team score
+        away_score = away["score"]                  # Get the away team score
+        status = game["status"]["detailedState"]    # Get the game status
+        past_boxscore_home = past_boxscore_data["teams"]["home"]["players"] # Get the home team's players
+        past_boxscore_away = past_boxscore_data["teams"]["away"]["players"] # Get the away team's players
+        all_players = {**past_boxscore_home, **past_boxscore_away}  # Combine the players from both teams
+        stl_batters = []                                            # Create a list to store the Cardinals'  
         
-        #for players in all_players.values():
-            #if players["parentTeamId"] != 138:
-                #continue
-            #if "hits" in players["stats"]["batting"]:
-                #stl_batters.append({"name": players["person"]["fullName"],
-                                    #"hits": players["stats"]["batting"]["hits"],
-                                    #"atBats": players["stats"]["batting"]["atBats"]})
-                                    #"avg": players["stats"]["batting"]["avg"],
-                                    #"rbi": players["stats"]["batting"]["rbi"],
-                                    #"runs": players["stats"]["batting"]["runs"],
-                                    #"homeRuns": players["stats"]["batting"]["homeRuns"],
-                                    #"strikOuts": players["stats"]["batting"]["strikOuts"],
-                                    #"totalBases": players["stats"]["batting"]["totalBases"]})
-                #print(stl_batters)
+        #sorted_batters = sorted(stl_batters, key=lambda x: (x["rbi"], x["hits"]), reverse=True)
+        #top_batter = sorted_batters[0] if sorted_batters else None
+        #if top_batter:
+        #    top_batter_name = top_batter["name"]
+        #    top_batter_rbi = top_batter["rbi"]
+        #    top_batter_hits = top_batter["hits"]
+        #    status += f"\nTop Batter: {top_batter_name} ({top_batter_rbi} RBI, {top_batter_hits} Hits)"
+        
+        
+        #STL Stats.
+        
+        for players in all_players.values():  # loop over every player entry in the combined players dictionary
+            if players["parentTeamId"] != 138:  # If the player is not on the Cardinals, skip them.
+                continue                        # Skip to the next player
+            batting_stats = players["stats"].get("batting", {})
+            if "score" in home:
+                today_home_score = home["score"]
+            else:
+                today_home_score = 0
+            
+            if "hits" in batting_stats:   # If the player has hits
+                stl_batters.append({
+                    "name": players["person"]["fullName"],
+                    "hits": batting_stats["hits"],
+                    "atBats": batting_stats["atBats"],
+                    "rbi": batting_stats["rbi"],
+                    "runs": batting_stats["runs"],
+                    "homeRuns": batting_stats["homeRuns"],
+                    "strikeOuts": batting_stats["strikeOuts"],
+                    "totalBases": batting_stats["totalBases"],
+                })
+
+        print(stl_batters)  # show the collected Cardinals batter data in the console for debugging
 
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
             opp_score = away_score # Opps have to be away
-        else:
-            cards_score = away_score 
-            opp_score = home_score
+        else:  # if the Cardinals were not the home team
+            cards_score = away_score  # use the away team score for the Cardinals
+            opp_score = home_score  # use the home score for the opponent
 
-        if cards_score > opp_score:
-            W_L = "That's A RedBird Winner!♥️🙌🏾"
-        else:
-            W_L = "Birds Took a L ☹️"
-        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}"
+        if cards_score > opp_score:  # compare the two team scores
+            W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
+        else:  # when the Cardinals did not score more runs than the opponent
+            W_L = "Birds Took a L ☹️"  # set the loss message
+        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
-    if today_data["totalGames"] == 0:
-        return yesterday_result + "\nNo Cards Game Today."
-    else: 
-        game = today_data["dates"][0]["games"][0]
-        home = game["teams"]["home"]
-        away = game["teams"]["away"]
-        today_home_team = home["team"]["name"]
-        today_away_team = away["team"]["name"]
-        today_home_score = home["score"]
-        today_away_score = away["score"]
-        game_time = game["gameDate"]
-        status = game["status"]["detailedState"]
-        today_status = status
+    if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
+        return yesterday_result + "\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
+    else:  # if there is at least one game today
+        game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
+        home = game["teams"]["home"]  # get today's home team details
+        away = game["teams"]["away"]  # get today's away team details
+        today_home_team = home["team"]["name"]  # get the name of today's home team
+        today_away_team = away["team"]["name"]  # get the name of today's away team
+        today_home_score = home.get("score", 0)  # get the home team's score today
+        today_away_score = away.get("score", 0)  # get the away team's score today
+        game_time = game["gameDate"]  # get the scheduled start time for today's game
+        status = game["status"]["detailedState"]  # get the status text for today's game
+        today_status = status  # initialize a variable to hold today's status message
         message = "Go RedBirds!❤️‍🔥🙌🏾" #custom message for in progress games
         message_scheduled = "Fly High RedBirds🙌🏾" #custom message for scheduled games
-        
-        if "Cardinals" in home_team: # Check to see if Cards were the home or away team
-            cards_score = home_score # If Cards @ home
-            opp_score = away_score # Opps have to be away
-        else:
-            cards_score = away_score 
-            opp_score = home_score
-        
-        if cards_score > opp_score:
-            today_W_L = "That's A RedBird Winner!♥️🙌🏾"
-        else:
-            today_W_L = "Birds Took a L ☹️"
+       
+        if "Cardinals" in today_home_team: # Check to see if Cards were the home or away team
+            cards_score = today_home_score # If Cards @ home
+            opp_score = today_away_score # Opps have to be away
+        else:  # if the Cardinals are not the home team for today's game
+            cards_score = today_away_score  # use the away score for the Cardinals
+            opp_score = today_home_score  # use the home score for the opponent
+
+        if cards_score > opp_score:  # compare today's Cardinals score with opponent score
+            today_W_L = "That's A RedBird Winner!♥️🙌🏾"  # set today's win message
+        else:  # if the Cardinals did not have more runs today
+            today_W_L = "Birds Took a L ☹️"  # set today's loss message
 
         if "In Progress" in status: # Change message and output format depending on game status
-            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"
-        elif "Pre-Game" in status:
-            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{game_time} {message_scheduled}"
-        else: today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"
-        
-    return f"{yesterday_result}\n\n\n{today_status}"
-
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
+        elif "Pre-Game" or "Scheduled" in status:  # if the game is scheduled but not started yet
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{game_time} {message_scheduled}"  # format message for a scheduled game
+        else: today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
+        return(yesterday_result + "\n\n" + today_status)
 print(get_STL_Cardinals_update())
 

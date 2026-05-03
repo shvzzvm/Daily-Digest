@@ -5,6 +5,9 @@
 		}
 	],
 	"settings": {
-		"chat.disableAIFeatures": true
+		"chat.disableAIFeatures": false,
+		"editor.aiStats.enabled": false,
+		"editor.inlineSuggest.edits.showCollapsed": true,
+		"chat.agent.enabled": true
 	}
 }
