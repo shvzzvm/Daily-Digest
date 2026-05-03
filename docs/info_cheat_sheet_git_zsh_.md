@@ -33,19 +33,19 @@ all lowercase, hyphens not underscores, no spaces)
 ---
 # Initializing a new git repo in an existing  local folder and connect it to a newly created GitHub Repository
 
-cd path/to/your/folder
+> cd ~/Niko/Coding_Projects/target_folder
 ---
-git init
+> git init
 ---
-git add .
+> git add .
 ---
-git commit -m "Initial commit"
+> git commit -m "Initial commit"
 ---
-git remote add origin https://github.com/yourusername/your-new-repo.git
+> git remote add origin https://github.com/yourusername/your-new-repo.git
 ---
-git push -u origin main
+> git push -u origin main
 ---
-DONE.
+> DONE.
 ---
 ---
 ---
