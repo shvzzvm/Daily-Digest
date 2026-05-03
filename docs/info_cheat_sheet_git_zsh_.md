@@ -31,6 +31,17 @@ all lowercase, hyphens not underscores, no spaces)
 ---
 ---
 ---
+#Initializing a new git repo in an existing  local folder and connect it to a newly created GitHub Repository
+
+cd path/to/your/folder
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/yourusername/your-new-repo.git
+git push -u origin main
+---
+---
+---
 # Folder Awareness is key so that I don't mess up my projects
 A branch is always the entire repository — not a single file.
 When you create a branch, git takes a snapshot of every file in the project at that moment and gives you a parallel copy of all of it. When you're on that branch and edit Cardinals_fetch.py, only that branch's version of the file changes. *main stays untouched.*
