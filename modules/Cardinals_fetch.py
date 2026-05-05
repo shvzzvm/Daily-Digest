@@ -71,15 +71,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         all_players = {**past_boxscore_home, **past_boxscore_away}  # Combine the players from both teams
         stl_batters = []                                            # Create a list to store the Cardinals'  
         
-        #sorted_batters = sorted(stl_batters, key=lambda x: (x["rbi"], x["hits"]), reverse=True)
-        #top_batter = sorted_batters[0] if sorted_batters else None
-        #if top_batter:
-        #    top_batter_name = top_batter["name"]
-        #    top_batter_rbi = top_batter["rbi"]
-        #    top_batter_hits = top_batter["hits"]
-        #    status += f"\nTop Batter: {top_batter_name} ({top_batter_rbi} RBI, {top_batter_hits} Hits)"
-        
-        
+       
         #STL Stats.
         
         for players in all_players.values():  # loop over every player entry in the combined players dictionary
@@ -102,8 +94,18 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
                     "strikeOuts": batting_stats["strikeOuts"],
                     "totalBases": batting_stats["totalBases"],
                 })
+        sorted_batters = sorted(stl_batters, key=lambda x: (x["rbi"], x["hits"]), reverse=True)
+        top_3_batters = sorted_batters[:3] 
+        top_performers = ""
+        rank = 1
+        #print(top_3_batters) debugging line
 
-        print(stl_batters)  # show the collected Cardinals batter data in the console for debugging
+        for batter in top_3_batters:
+            top_performers += f"{rank}: {batter['name']}, RBI: {batter['rbi']}, H: {batter['hits']}, AB: {batter['atBats']}, R: {batter['runs']}, HR: {batter['homeRuns']}, SO: {batter['strikeOuts']}, TB: {batter['totalBases']}\n"
+            rank += 1
+
+        #print(sorted_batters) 
+        #print(stl_batters)  # show the collected Cardinals batter data in the console for debugging
 
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
             cards_score = home_score # If Cards @ home
@@ -116,7 +118,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}"  # build the yesterday summary string
+        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
