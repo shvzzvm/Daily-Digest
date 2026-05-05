@@ -1,7 +1,8 @@
 # Pick up the requests from the specified date range. In this case, we are looking for yesterday's game. We can adjust the date range as needed.
 
 import requests  # imports the requests library so we can fetch data from the web
-from datetime import date, timedelta  # imports date and timedelta from Python's datetime module for working with dates
+from datetime import date, datetime, timedelta  # imports date and timedelta from Python's datetime module for working with dates
+from zoneinfo import ZoneInfo  # imports ZoneInfo for timezone handling
 
 def get_STL_Cardinals_update(): # Function to fetch the latest update for the St. Louis Cardinals
     url = "https://statsapi.mlb.com/api/v1/schedule"    # The URL for the MLB API endpoint
@@ -137,7 +138,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
+        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
@@ -152,6 +153,9 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         today_home_score = home.get("score", 0)  # get the home team's score today
         today_away_score = away.get("score", 0)  # get the away team's score today
         game_time = game["gameDate"]  # get the scheduled start time for today's game
+        game_time_utc = datetime.strptime(game_time, "%Y-%m-%dT%H:%M:%SZ")
+        # Convert UTC to EST timezone
+        game_time_utc = game_time_utc.replace(tzinfo=ZoneInfo('UTC')).astimezone(ZoneInfo('US/Eastern'))
         status = game["status"]["detailedState"]  # get the status text for today's game
         today_status = status  # initialize a variable to hold today's status message
         message = "Go RedBirds!❤️‍🔥🙌🏾" #custom message for in progress games
@@ -168,13 +172,18 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             today_W_L = "That's A RedBird Winner!♥️🙌🏾"  # set today's win message
         else:  # if the Cardinals did not have more runs today
             today_W_L = "Birds Took a L ☹️"  # set today's loss message
+        
+        if cards_score == 0 and opp_score == 0:
+            today_W_L = "Rain Rain Go Away Let The Cardinals Play Today! ☔️"  # set today's rain out message
 
         if "In Progress" in status: # Change message and output format depending on game status
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
         elif "Pre-Game" in status or "Scheduled" in status:  # if the game is scheduled but not started yet
-            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{game_time} {message_scheduled}"  # format message for a scheduled game
+            today_status = f"Hoy:\n{today_away_team} @ {today_home_team}\n{game_time_utc.strftime('%H:%M')} {message_scheduled}"  # format message for a scheduled game
+        elif "Postponed" in status:
+            today_status = f"Hoy:\n{today_away_team} @ {today_home_team}\n{today_status}: {today_W_L}"  # format message for a postponed game
         else:
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
-        return(yesterday_result + "\n\n" + today_status)
+        return(today_status + "\n\n" + yesterday_result)
 print(get_STL_Cardinals_update())
 
