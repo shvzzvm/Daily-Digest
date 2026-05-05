@@ -70,33 +70,51 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         past_boxscore_away = past_boxscore_data["teams"]["away"]["players"] # Get the away team's players
         all_players = {**past_boxscore_home, **past_boxscore_away}  # Combine the players from both teams
         stl_batters = []                                            # Create a list to store the Cardinals'  
-        
+        stl_pitchers = []                                           # Create a list to store the Cardinals' pitchers
        
         #STL Stats.
         
         for players in all_players.values():  # loop over every player entry in the combined players dictionary
             if players["parentTeamId"] != 138:  # If the player is not on the Cardinals, skip them.
                 continue                        # Skip to the next player
+
+            pitching_stats = players["stats"].get("pitching", {})
+            if pitching_stats.get("gamesStarted", 0) == 1:  # If the player has pitching stats
+                #print(players["person"]["fullName"], pitching_stats) # Print the player's name and pitching stats
+                stl_pitchers.append({
+                    "name": players["person"]["fullName"],
+                    "IP": pitching_stats.get("inningsPitched", 0),
+                    "KO": pitching_stats.get("strikeOuts", 0),
+                    "BB": pitching_stats.get("baseOnBalls", 0),
+                    "H": pitching_stats.get("hits", 0),
+                    "HR": pitching_stats.get("homeRuns", 0),
+                    "Pitches": pitching_stats.get("numberOfPitches", 0),
+                    "Strikes": pitching_stats.get("strikes", 0),
+                    "Balls": pitching_stats.get("balls", 0),
+                    "wins": pitching_stats.get("wins", 0),
+                    "losses": pitching_stats.get("losses", 0),
+                })
+
             batting_stats = players["stats"].get("batting", {})
-            if "score" in home:
-                today_home_score = home["score"]
-            else:
-                today_home_score = 0
-            
-            if "hits" in batting_stats:   # If the player has hits
+            if batting_stats.get("hits", 0) > 0 or batting_stats.get("atBats", 0) > 0:
                 stl_batters.append({
                     "name": players["person"]["fullName"],
-                    "hits": batting_stats["hits"],
-                    "atBats": batting_stats["atBats"],
-                    "rbi": batting_stats["rbi"],
-                    "runs": batting_stats["runs"],
-                    "homeRuns": batting_stats["homeRuns"],
-                    "strikeOuts": batting_stats["strikeOuts"],
-                    "totalBases": batting_stats["totalBases"],
+                    "hits": batting_stats.get("hits", 0),
+                    "atBats": batting_stats.get("atBats", 0),
+                    "rbi": batting_stats.get("rbi", 0),
+                    "runs": batting_stats.get("runs", 0),
+                    "homeRuns": batting_stats.get("homeRuns", 0),
+                    "strikeOuts": batting_stats.get("strikeOuts", 0),
+                    "totalBases": batting_stats.get("totalBases", 0),
                 })
+
+        starter = stl_pitchers[0] if stl_pitchers else None
+        if starter:
+            star_stats = f"SP: {starter['name']}, IP: {starter['IP']}, H: {starter['H']}, KO: {starter['KO']}, BB: {starter['BB']}, HR: {starter['HR']}, P: {starter['Pitches']}, S: {starter['Strikes']}, B: {starter['Balls']}, W: {starter['wins']}, L: {starter['losses']}"
+
         sorted_batters = sorted(stl_batters, key=lambda x: (x["rbi"], x["hits"]), reverse=True)
         top_3_batters = sorted_batters[:3] 
-        top_performers = ""
+        top_performers = "" 
         rank = 1
         #print(top_3_batters) debugging line
 
@@ -104,7 +122,8 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             top_performers += f"{rank}: {batter['name']}, RBI: {batter['rbi']}, H: {batter['hits']}, AB: {batter['atBats']}, R: {batter['runs']}, HR: {batter['homeRuns']}, SO: {batter['strikeOuts']}, TB: {batter['totalBases']}\n"
             rank += 1
 
-        #print(sorted_batters) 
+        #print(stl_pitchers) debug line
+        #print(sorted_batters) debug line
         #print(stl_batters)  # show the collected Cardinals batter data in the console for debugging
 
         if "Cardinals" in home_team: # Check to see if Cards were the home or away team
@@ -118,7 +137,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}"  # build the yesterday summary string
+        yesterday_result = f"Ayer: {away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
@@ -152,9 +171,10 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
 
         if "In Progress" in status: # Change message and output format depending on game status
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
-        elif "Pre-Game" or "Scheduled" in status:  # if the game is scheduled but not started yet
+        elif "Pre-Game" in status or "Scheduled" in status:  # if the game is scheduled but not started yet
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{game_time} {message_scheduled}"  # format message for a scheduled game
-        else: today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
+        else:
+            today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
         return(yesterday_result + "\n\n" + today_status)
 print(get_STL_Cardinals_update())
 
