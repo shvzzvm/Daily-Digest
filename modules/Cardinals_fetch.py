@@ -173,11 +173,11 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
 
         if cards_score > opp_score:  # compare today's Cardinals score with opponent score
             today_W_L = "That's A RedBird Winner!♥️🙌🏾"  # set today's win message
+        elif cards_score == 0 and opp_score == 0:
+            today_W_L = "Rain Rain Go Away Let The Cardinals Play Today! ☔️"  # set today's rain out message
         else:  # if the Cardinals did not have more runs today
             today_W_L = "Birds Took a L ☹️"  # set today's loss message
-        
-        if cards_score == 0 and opp_score == 0:
-            today_W_L = "Rain Rain Go Away Let The Cardinals Play Today! ☔️"  # set today's rain out message
+    
 
         if "In Progress" in status: # Change message and output format depending on game status
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
