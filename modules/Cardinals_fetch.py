@@ -64,8 +64,8 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         away = game["teams"]["away"]                    # Get the away team
         home_team = home["team"]["name"]            # Get the home team name
         away_team = away["team"]["name"]            # Get the away team name
-        home_score = home["score"]                  # Get the home team score
-        away_score = away["score"]                  # Get the away team score
+        home_score = home.get("score", 0)                  # Get the home team score
+        away_score = away.get("score", 0)                  # Get the away team score
         status = game["status"]["detailedState"]    # Get the game status
         past_boxscore_home = past_boxscore_data["teams"]["home"]["players"] # Get the home team's players
         past_boxscore_away = past_boxscore_data["teams"]["away"]["players"] # Get the away team's players
@@ -109,6 +109,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
                     "totalBases": batting_stats.get("totalBases", 0),
                 })
 
+        star_stats = ""
         starter = stl_pitchers[0] if stl_pitchers else None
         if starter:
             star_stats = f"SP: {starter['name']}, IP: {starter['IP']}, H: {starter['H']}, KO: {starter['KO']}, BB: {starter['BB']}, HR: {starter['HR']}, P: {starter['Pitches']}, S: {starter['Strikes']}, B: {starter['Balls']}, W: {starter['wins']}, L: {starter['losses']}"
@@ -142,8 +143,10 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
+
     if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
         return yesterday_result + "\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
+    
     else:  # if there is at least one game today
         game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
         home = game["teams"]["home"]  # get today's home team details
@@ -179,7 +182,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         if "In Progress" in status: # Change message and output format depending on game status
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
         elif "Pre-Game" in status or "Scheduled" in status:  # if the game is scheduled but not started yet
-            today_status = f"Hoy:\n{today_away_team} @ {today_home_team}\n{game_time_utc.strftime('%H:%M')} {message_scheduled}"  # format message for a scheduled game
+            today_status = f"Hoy:\n{today_away_team} @ {today_home_team}\n@ {game_time_utc.strftime('%H:%M')} {message_scheduled}"  # format message for a scheduled game
         elif "Postponed" in status:
             today_status = f"Hoy:\n{today_away_team} @ {today_home_team}\n{today_status}: {today_W_L}"  # format message for a postponed game
         else:
