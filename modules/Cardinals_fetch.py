@@ -139,7 +139,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
+        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
