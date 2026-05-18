@@ -145,7 +145,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
 
     if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
-        return yesterday_result + "\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
+        return yesterday_result + "\n\nHoy:\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
     
     else:  # if there is at least one game today
         game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
