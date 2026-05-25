@@ -40,7 +40,7 @@ def fetch_yesterday_data(url):
     past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
     past_data = past_paramsresponse.json()                          # Parse the JSON response
 
-    return yesterday_data
+    return past_data
 
     #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
 
@@ -53,9 +53,9 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
 
     # Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
 
-        if past_data["totalGames"] == 0:    # If there are no games for yesterday
+    if past_data["totalGames"] == 0:    # If there are no games for yesterday
             return "No Cards Game Yesterday."   # Return a message if no games were found for yesterday
-        else:                                       # If there are games for yesterday
+    else:                                       # If there are games for yesterday
             game = past_data["dates"][0]["games"][0]    # Get the first game from the list of games
             game_Pk = game["gamePk"]                     # Get the game ID
 
@@ -147,10 +147,10 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
 
           #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
 
-        if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
+    if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
             return yesterday_result + "\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
         
-        else:  # if there is at least one game today
+    else:  # if there is at least one game today
             game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
             home = game["teams"]["home"]  # get today's home team details
             away = game["teams"]["away"]  # get today's away team details
