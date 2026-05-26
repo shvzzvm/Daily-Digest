@@ -4,25 +4,34 @@ import requests  # imports the requests library so we can fetch data from the we
 from datetime import date, datetime, timedelta  # imports date and timedelta from Python's datetime module for working with dates
 from zoneinfo import ZoneInfo  # imports ZoneInfo for timezone handling
 
-def get_STL_Cardinals_update(): # Function to fetch the latest update for the St. Louis Cardinals
-    url = "https://statsapi.mlb.com/api/v1/schedule"    # The URL for the MLB API endpoint
-
 # Define Parameters: Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
-    
+
+def fetch_yesterday_data(url):
+    """Fetches yesterday's Cardinals game data from the MLB API."""
     # Define the date range for the API request. We are looking for yesterday's game, so we will set the start and end dates to yesterday's date. Adjust the date range as needed to get the desired results.
-    
-    yesterday = date.today() - timedelta(days=1) #this is yesterday
-    today = date.today() #this is today
+
+    yesterday = date.today() - timedelta(days=1)  # this is yesterday
 
     # Yesterday's Result parameters for the API request. We are looking for the Cardinals game that took place yesterday. Adjust the parameters as needed to get the desired results.
-    
+
     past_params = {     # Parameters for yesterday's game.
         "teamId": 138,  # The ID for the St. Louis Cardinals
         "sportId": 1,   # The ID for the sport (MLB)
         "gameType": "R",    # The type of game (Regular Season)
         "season": yesterday.year,   # The season
-        "date":str(yesterday)   # The date of the game
+        "date": str(yesterday)   # The date of the game
     }
+
+    past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
+    past_data = past_paramsresponse.json()                          # Parse the JSON response
+
+    return past_data
+
+def fetch_today_data(url):
+    """Fetches today's Cardinals game data from the MLB API."""
+    # Define the date range for the API request. We are looking for today's game, so we will set the date to today. Adjust the date range as needed to get the desired results.
+
+    today = date.today()  # this is today
 
     # Today's Schedule parameters for the API request. We are looking for the Cardinals game that is scheduled for today. Adjust the parameters as needed to get the desired results.
 
@@ -31,20 +40,21 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         "sportId": 1,   # The ID for the sport (MLB)
         "gameType": "R",    # The type of game (Regular Season)
         "season": today.year,   # The season
-        "date":str(today)   # The date of the game
+        "date": str(today)   # The date of the game
     }
-    
-########## im gonna need to change/add some of the info i want to fetch from MLB.
-
-
-    past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
-    past_data = past_paramsresponse.json()                          # Parse the JSON response
 
     today_paramsresponse = requests.get(url, params=today_params)   # Make the API request for today's game
     today_data = today_paramsresponse.json()                        # Parse the JSON response
-    
 
-    #print(past_boxscore_data) #temporary debugging line and initial informational line to see what therequest is pulling from the API and what is getting sent back so that we can attach them to variables 
+    return today_data
+
+def get_STL_Cardinals_update(): # Function to fetch the latest update for the St. Louis Cardinals
+    url = "https://statsapi.mlb.com/api/v1/schedule"    # The URL for the MLB API endpoint
+
+    past_data = fetch_yesterday_data(url)   # Fetch yesterday's game data
+    today_data = fetch_today_data(url)      # Fetch today's game data
+
+    #print(past_data) #temporary debugging line — print to check the structure of the API response
 
     #### print(data) #### Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
@@ -70,11 +80,11 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         past_boxscore_home = past_boxscore_data["teams"]["home"]["players"] # Get the home team's players
         past_boxscore_away = past_boxscore_data["teams"]["away"]["players"] # Get the away team's players
         all_players = {**past_boxscore_home, **past_boxscore_away}  # Combine the players from both teams
-        stl_batters = []                                            # Create a list to store the Cardinals'  
+        stl_batters = []                                            # Create a list to store the Cardinals' batters
         stl_pitchers = []                                           # Create a list to store the Cardinals' pitchers
-       
+
         #STL Stats.
-        
+
         for players in all_players.values():  # loop over every player entry in the combined players dictionary
             if players["parentTeamId"] != 138:  # If the player is not on the Cardinals, skip them.
                 continue                        # Skip to the next player
@@ -115,8 +125,8 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             star_stats = f"SP: {starter['name']}, IP: {starter['IP']}, H: {starter['H']}, KO: {starter['KO']}, BB: {starter['BB']}, HR: {starter['HR']}, P: {starter['Pitches']}, S: {starter['Strikes']}, B: {starter['Balls']}, W: {starter['wins']}, L: {starter['losses']}"
 
         sorted_batters = sorted(stl_batters, key=lambda x: (x["rbi"], x["hits"]), reverse=True)
-        top_3_batters = sorted_batters[:3] 
-        top_performers = "" 
+        top_3_batters = sorted_batters[:3]
+        top_performers = ""
         rank = 1
         #print(top_3_batters) debugging line
 
@@ -139,14 +149,14 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
+        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
 
       #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
 
     if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
-        return yesterday_result + "\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
-    
+        return yesterday_result + "\n\nHoy:\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
+
     else:  # if there is at least one game today
         game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
         home = game["teams"]["home"]  # get today's home team details
@@ -163,7 +173,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         today_status = status  # initialize a variable to hold today's status message
         message = "Go RedBirds!❤️‍🔥🙌🏾" #custom message for in progress games
         message_scheduled = "Fly High RedBirds🙌🏾" #custom message for scheduled games
-       
+
         if "Cardinals" in today_home_team: # Check to see if Cards were the home or away team
             cards_score = today_home_score # If Cards @ home
             opp_score = today_away_score # Opps have to be away
@@ -177,7 +187,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             today_W_L = "Rain Rain Go Away Let The Cardinals Play Today! ☔️"  # set today's rain out message
         else:  # if the Cardinals did not have more runs today
             today_W_L = "Birds Took a L ☹️"  # set today's loss message
-    
+
 
         if "In Progress" in status: # Change message and output format depending on game status
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score}: {message}"  # format message for an in-progress game
@@ -188,5 +198,3 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         else:
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
         return(today_status + "\n\n" + yesterday_result)
-print(get_STL_Cardinals_update())
-
