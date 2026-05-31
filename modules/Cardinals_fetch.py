@@ -198,3 +198,4 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         else:
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
         return(today_status + "\n\n" + yesterday_result)
+print(get_STL_Cardinals_update()) # Call the function and print the result to the console for testing purposes.
