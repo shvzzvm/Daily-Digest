@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta  # imports date and timedelta fro
 from zoneinfo import ZoneInfo  # imports ZoneInfo for timezone handling
 
 # Define Parameters: Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
-
+ 
 def fetch_yesterday_data(url):
     """Fetches yesterday's Cardinals game data from the MLB API."""
     # Define the date range for the API request. We are looking for yesterday's game, so we will set the start and end dates to yesterday's date. Adjust the date range as needed to get the desired results.
