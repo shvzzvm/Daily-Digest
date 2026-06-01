@@ -64,7 +64,7 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         return "No Cards Game Yesterday."   # Return a message if no games were found for yesterday
     else:                                       # If there are games for yesterday
         game = past_data["dates"][0]["games"][0]    # Get the first game from the list of games
-        game_Pk = game["gamePk"]                     # Get the game ID
+        #game_Pk = game["gamePk"]                     # Get the game ID
 
         boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" # Build the URL for the boxscore
         past_boxscore = requests.get(boxscore_url)      # Make the API request for the boxscore
