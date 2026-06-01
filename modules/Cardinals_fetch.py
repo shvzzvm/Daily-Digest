@@ -4,10 +4,12 @@ import requests  # imports the requests library so we can fetch data from the we
 from datetime import date, datetime, timedelta  # imports date and timedelta from Python's datetime module for working with dates
 from zoneinfo import ZoneInfo  # imports ZoneInfo for timezone handling
 
-# Define Parameters: Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
- 
+# Define Parameters: 
+#Parameter definitions begin here. We are defining the parameters for the API request to get the schedule and results for the RedBirds. Adjust the parameters as needed to get the desired results.
+
+#Fetches yesterday's Cardinals game data from the MLB API.
+
 def fetch_yesterday_data(url):
-    """Fetches yesterday's Cardinals game data from the MLB API."""
     # Define the date range for the API request. We are looking for yesterday's game, so we will set the start and end dates to yesterday's date. Adjust the date range as needed to get the desired results.
 
     yesterday = date.today() - timedelta(days=1)  # this is yesterday
@@ -24,11 +26,14 @@ def fetch_yesterday_data(url):
 
     past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
     past_data = past_paramsresponse.json()                          # Parse the JSON response
+    #print(past_data) #temporary debugging line — print to check the structure of the API response
 
     return past_data
 
-def fetch_today_data(url):
-    """Fetches today's Cardinals game data from the MLB API."""
+#Fetches today's Cardinals game data from the MLB API.
+
+def fetch_today_data(url):     
+
     # Define the date range for the API request. We are looking for today's game, so we will set the date to today. Adjust the date range as needed to get the desired results.
 
     today = date.today()  # this is today
@@ -45,18 +50,17 @@ def fetch_today_data(url):
 
     today_paramsresponse = requests.get(url, params=today_params)   # Make the API request for today's game
     today_data = today_paramsresponse.json()                        # Parse the JSON response
+    #print(today_data) #Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
     return today_data
 
-def get_STL_Cardinals_update(): # Function to fetch the latest update for the St. Louis Cardinals
+# Function to fetch the latest update for the St. Louis Cardinals
+
+def get_STL_Cardinals_update(): 
     url = "https://statsapi.mlb.com/api/v1/schedule"    # The URL for the MLB API endpoint
 
     past_data = fetch_yesterday_data(url)   # Fetch yesterday's game data
     today_data = fetch_today_data(url)      # Fetch today's game data
-
-    #print(past_data) #temporary debugging line — print to check the structure of the API response
-
-    #### print(data) #### Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
 # Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
 
@@ -69,6 +73,8 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
         boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" # Build the URL for the boxscore
         past_boxscore = requests.get(boxscore_url)      # Make the API request for the boxscore
         past_boxscore_data = past_boxscore.json()       # Parse the JSON response
+
+        #print(past_boxscore_data) # Use this line for debugging. print the response from the above 2 lines to check the structure of the boxscore response. see what we are getting back from the API request.
 
         home = game["teams"]["home"]                    # Get the home team
         away = game["teams"]["away"]                    # Get the away team
@@ -151,11 +157,12 @@ def get_STL_Cardinals_update(): # Function to fetch the latest update for the St
             W_L = "Birds Took a L ☹️"  # set the loss message
         yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
-
-      #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
+#Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
 
     if today_data["totalGames"] == 0:  # check whether there are no games scheduled for today
         return yesterday_result + "\n\nHoy:\nNo Cards Game Today."  # if none, return yesterday's result plus a no-game message
+    elif today_data["totalGames"] > 1:  # if there are multiple games scheduled for today
+        return yesterday_result + "\n\nHoy:\nDouble Header Today 😌"  # return yesterday's result plus a message about multiple games
 
     else:  # if there is at least one game today
         game = today_data["dates"][0]["games"][0]  # get the first game from today's schedule
