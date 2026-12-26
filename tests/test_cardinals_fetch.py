@@ -77,7 +77,7 @@ def make_boxscore(stl_hits=2, stl_rbi=1, stl_ab=4):
 
 # --- Tests: no games ----------------------------------------------------------
 
-def test_no_game_yesterday():
+def test_no_games_either_day_returns_none():
     past = make_schedule(total_games=0)
     today = make_schedule(total_games=0)
     boxscore = make_boxscore()
@@ -88,7 +88,33 @@ def test_no_game_yesterday():
         mock_get.return_value.json.return_value = boxscore
         result = get_STL_Cardinals_update()
 
-    assert result == "No Cards Game Yesterday."
+    assert result is None
+
+
+def test_opening_day_shows_today_even_with_no_game_yesterday():
+    past = make_schedule(total_games=0)
+    today = make_schedule(state="Scheduled", home_score=0, away_score=0)
+
+    with patch("modules.Cardinals_fetch.fetch_yesterday_data", return_value=past), \
+         patch("modules.Cardinals_fetch.fetch_today_data", return_value=today):
+        result = get_STL_Cardinals_update()
+
+    assert "No Cards Game Yesterday." in result
+    assert "Fly High RedBirds" in result
+
+
+def test_postponed_yesterday_is_not_a_loss():
+    past = make_schedule(home_score=0, away_score=0, state="Postponed")
+    today = make_schedule(total_games=0)
+
+    with patch("modules.Cardinals_fetch.fetch_yesterday_data", return_value=past), \
+         patch("modules.Cardinals_fetch.fetch_today_data", return_value=today), \
+         patch("requests.get") as mock_get:
+        mock_get.return_value.json.return_value = make_boxscore()
+        result = get_STL_Cardinals_update()
+
+    assert "Postponed" in result
+    assert "Took a L" not in result
 
 
 def test_no_game_today():

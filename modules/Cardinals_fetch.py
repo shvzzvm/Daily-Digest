@@ -24,7 +24,7 @@ def fetch_yesterday_data(url):
         "date": str(yesterday)   # The date of the game
     }
 
-    past_paramsresponse = requests.get(url, params=past_params)     # Make the API request for yesterday's game
+    past_paramsresponse = requests.get(url, params=past_params, timeout=15)     # Make the API request for yesterday's game
     past_data = past_paramsresponse.json()                          # Parse the JSON response
     #print(past_data) #temporary debugging line — print to check the structure of the API response
 
@@ -48,7 +48,7 @@ def fetch_today_data(url):
         "date": str(today)   # The date of the game
     }
 
-    today_paramsresponse = requests.get(url, params=today_params)   # Make the API request for today's game
+    today_paramsresponse = requests.get(url, params=today_params, timeout=15)   # Make the API request for today's game
     today_data = today_paramsresponse.json()                        # Parse the JSON response
     #print(today_data) #Use this line for debugging. print the response from the above 2 lines to check the structure of the response. see what we are getting back from the API request.
 
@@ -64,14 +64,17 @@ def get_STL_Cardinals_update():
 
 # Build yesterday's result string. We are extracting the relevant information from the API response to create a string that summarizes yesterday's game. Adjust the information extracted as needed to get the desired summary.
 
+    if past_data["totalGames"] == 0 and today_data["totalGames"] == 0:  # Off-season or a break in the schedule
+        return None     # Nothing to report, so main.py leaves the Cardinals out
+
     if past_data["totalGames"] == 0:    # If there are no games for yesterday
-        return "No Cards Game Yesterday."   # Return a message if no games were found for yesterday
+        yesterday_result = "Ayer:\nNo Cards Game Yesterday."   # Save the message and keep going, so today's game still shows
     else:                                       # If there are games for yesterday
         game = past_data["dates"][0]["games"][0]    # Get the first game from the list of games
         game_Pk = game["gamePk"]                     # Get the game ID
 
         boxscore_url = f"https://statsapi.mlb.com/api/v1/game/{game_Pk}/boxscore" # Build the URL for the boxscore
-        past_boxscore = requests.get(boxscore_url)      # Make the API request for the boxscore
+        past_boxscore = requests.get(boxscore_url, timeout=15)      # Make the API request for the boxscore
         past_boxscore_data = past_boxscore.json()       # Parse the JSON response
 
         #print(past_boxscore_data) # Use this line for debugging. print the response from the above 2 lines to check the structure of the boxscore response. see what we are getting back from the API request.
@@ -155,7 +158,10 @@ def get_STL_Cardinals_update():
             W_L = "That's A RedBird Winner!♥️🙌🏾"  # set the win message
         else:  # when the Cardinals did not score more runs than the opponent
             W_L = "Birds Took a L ☹️"  # set the loss message
-        yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
+        if "Postponed" in status:   # No score or stats to show if they didn't play
+            yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status} ☔️"
+        else:
+            yesterday_result = f"Ayer:\n{away_team} @ {home_team}\n{status}: {away_score}-{home_score} {W_L}\n🔥Top Performances:\n{top_performers}{star_stats}"  # build the yesterday summary string
 
 #Build today's game string. We are extracting the relevant information from the API response to create a string that summarizes today's scheduled game. Adjust the information extracted as needed to get the desired summary.
 
@@ -205,4 +211,6 @@ def get_STL_Cardinals_update():
         else:
             today_status = f"Hoy: {today_away_team} @ {today_home_team}\n{today_status}: {today_away_score}-{today_home_score} {today_W_L}"  # format message for any other game status
         return(today_status + "\n\n" + yesterday_result)
-print(get_STL_Cardinals_update()) # Call the function and print the result to the console for testing purposes.
+
+if __name__ == "__main__":  # only runs when you run this file directly, not when main.py imports it
+    print(get_STL_Cardinals_update()) # Call the function and print the result to the console for testing purposes.

@@ -102,11 +102,12 @@ Daily-Digest/
 │
 ├── modules/
 │   ├── Cardinals_fetch.py     # ✅ Complete — MLB game results & box scores
-│   ├── Arsenal_fetch.py       # 🔄 In Progress — Premier League fixture data
+│   ├── Blues_fetch.py         # ✅ Complete — NHL results & next game
+│   ├── Arsenal_fetch.py       # ✅ Complete — Arsenal results & next match (needs API key)
 │   ├── drafts_send.py         # ✅ Complete — Sends output to Drafts app
 │   ├── live_update.py         # 📋 Planned — Real-time score tracking
 │   ├── news_fetch.py          # 📋 Planned — RSS/news aggregation
-│   └── youtube_fetch.py       # 📋 Planned — YouTube channel/video fetching
+│   └── youtube_fetch.py       # ✅ Complete — new videos from chosen channels (RSS)
 │
 ├── docs/
 │   ├── API Info.md            # API request patterns and endpoint examples
@@ -115,6 +116,7 @@ Daily-Digest/
 │   ├── Questions for Claude.md # Feature ideas and integration questions
 │   └── info_cheat_sheet_git_zsh_.md # Git/Zsh command reference
 │
+├── youtube_channels.txt       # Channel IDs that youtube_fetch.py checks
 ├── requirements.txt           # Python dependencies
 ├── .gitignore                 # Excludes .env, .venv, __pycache__, etc.
 ├── .vscode/settings.json      # VS Code workspace settings
@@ -171,19 +173,24 @@ No API key required — MLB StatsAPI is publicly free.
 
 ---
 
-### 🔄 `modules/Arsenal_fetch.py` — Arsenal FC Premier League Tracker
+### ✅ `modules/Blues_fetch.py` — St. Louis Blues NHL Tracker
 
-**Status:** Started but broken — has a typo bug (`date.tpday()` should be `date.today()`) and is missing most of its implementation. The API endpoint and function stub are in place but no parsing logic exists yet.
+Shows yesterday's result (including overtime and shootouts), plus today's game or the next one within 7 days. Returns `None` when there is nothing to report.
 
-**Intended behavior:**
-- Fetch Arsenal's last result and next fixture from `football-data.org` API
-- Format similarly to Cardinals_fetch output
-
-**API:**
 ```
-GET https://api.football-data.org/v4/teams/57/matches?limit=5
+GET https://api-web.nhle.com/v1/club-schedule-season/STL/now
 ```
-This API requires a free API key (set via `.env`).
+No API key required.
+
+---
+
+### ✅ `modules/Arsenal_fetch.py` — Arsenal FC Tracker
+
+Shows yesterday's result, plus today's match or the next one within 7 days. Skipped until `FOOTBALL_API_KEY` is set in `.env`. The free plan may not include FA Cup or League Cup matches.
+
+```
+GET https://api.football-data.org/v4/teams/57/matches?dateFrom={date}&dateTo={date}
+```
 
 ---
 
@@ -214,14 +221,13 @@ The UUID file is written by a Drafts JavaScript action that runs before `main.py
 
 ---
 
-### 📋 `modules/youtube_fetch.py` — YouTube Content Tracker
+### ✅ `modules/youtube_fetch.py` — YouTube Content Tracker
 
-**Status:** Empty placeholder file.
+Lists videos posted in the last 24 hours by the channels in `youtube_channels.txt`. Uses each channel's public RSS feed, so no API key is needed.
 
-**Planned behavior:**
-- Use YouTube Data API v3 to check subscribed channels for new videos posted since yesterday
-- List new uploads from a curated set of channels
-- Include video title, channel name, and URL
+```
+GET https://www.youtube.com/feeds/videos.xml?channel_id={id}
+```
 
 ---
 
@@ -238,20 +244,9 @@ The UUID file is written by a Drafts JavaScript action that runs before `main.py
 
 ### ✅ `main.py` — Orchestrator
 
-**Status:** Working with Cardinals module. Other modules are commented out pending their completion.
+Every module follows one rule: **return a string if there is news, or `None` if there isn't.** `main.py` runs each function in `MODULES`, skips the `None`s, and sends one combined note. Off-season teams drop out on their own. If one module fails, the note says so and the rest still goes out.
 
-```python
-from modules.Cardinals_fetch import get_STL_Cardinals_update
-# from modules.youtube_fetch import ...
-# from modules.Arsenal_fetch import ...
-# from modules.news_fetch import ...
-from modules.drafts_send import get_draft_uuid, send_to_drafts
-
-result = get_STL_Cardinals_update()
-send_to_drafts(result)
-```
-
-The design: each module returns a formatted string → `main.py` concatenates them all → `send_to_drafts()` appends the full block to the daily note.
+To add a module, import its function and add one line to `MODULES`.
 
 ---
 
@@ -273,20 +268,20 @@ The design: each module returns a formatted string → `main.py` concatenates th
 - [x] `.gitignore` for secrets and virtual environments
 - [x] Documentation files in `/docs` folder
 
+- [x] `Blues_fetch.py`, `Arsenal_fetch.py` and `youtube_fetch.py`
+- [x] One combined digest block, with off-season teams skipped
+- [x] One failing module no longer stops the digest
+- [x] Postponed games no longer count as losses
+
 ### 🔄 In Progress
 
-- [ ] `Arsenal_fetch.py` — fix typo bug, implement match parsing, format output
-- [ ] Handling postponed games in yesterday's result (top performers shouldn't render for postponed games)
+- [ ] Double headers: show both games (needs the second `gamePk`)
 
 ### 📋 Planned
 
 - [ ] `news_fetch.py` — RSS or NewsAPI headline aggregation
-- [ ] `youtube_fetch.py` — YouTube Data API v3 new video tracking
 - [ ] `live_update.py` — polling loop for real-time score updates during games
-- [ ] Consolidate all module outputs into a single clean daily digest block
-- [ ] Add `.env` support for storing API keys securely (Arsenal, YouTube, News APIs)
 - [ ] `requirements.txt` — properly pin all dependencies
-- [ ] Error handling and graceful fallbacks across all modules
 - [ ] Unit tests for each module
 
 ---
@@ -295,11 +290,6 @@ The design: each module returns a formatted string → `main.py` concatenates th
 
 | File | Issue | Fix |
 |---|---|---|
-| `Arsenal_fetch.py:8` | `date.tpday()` — typo, method doesn't exist | Change to `date.today()` |
-| `Arsenal_fetch.py` | `print(get_Arsenal_update)` prints function object, not output | Change to `print(get_Arsenal_update())` |
-| `Arsenal_fetch.py` | No parsing or output logic implemented | Implement match data extraction |
-| `Cardinals_fetch.py` | Postponed games still generate a top performers section | Add status check before generating batter stats |
-| `Cardinals_fetch.py:191` | `print(get_STL_Cardinals_update())` left at module level | Remove — runs on import, breaks `main.py` |
 | `drafts_send.py` | UUID file path is hardcoded to a specific macOS username | Make path configurable via `.env` or config file |
 
 ---
@@ -534,7 +524,6 @@ pip install -r requirements.txt
 2. **API Keys** (for future modules): Create a `.env` file in the project root:
    ```
    FOOTBALL_API_KEY=your_key_here
-   YOUTUBE_API_KEY=your_key_here
    NEWS_API_KEY=your_key_here
    ```
 
@@ -559,8 +548,9 @@ python main.py
 |---|---|---|---|
 | MLB StatsAPI | `statsapi.mlb.com/api/v1/` | None (free/public) | Cardinals schedule, scores, box scores |
 | MLB StatsAPI | `/api/v1/game/{id}/boxscore` | None | Player batting and pitching stats |
-| football-data.org | `api.football-data.org/v4/` | Free API key | Arsenal fixtures (planned) |
-| YouTube Data API v3 | `www.googleapis.com/youtube/v3/` | Google API key | New video tracking (planned) |
+| football-data.org | `api.football-data.org/v4/` | Free API key | Arsenal results and fixtures |
+| YouTube RSS | `www.youtube.com/feeds/videos.xml` | None | New videos |
+| NHL API | `api-web.nhle.com/v1/` | None (free/public) | Blues schedule and scores |
 | NewsAPI | `newsapi.org/v2/` | Free API key | Headlines (planned) |
 
 ### Key Team/League IDs
@@ -569,6 +559,7 @@ python main.py
 |---|---|---|
 | St. Louis Cardinals | `teamId: 138` | MLB StatsAPI |
 | Arsenal FC | `team: 57` | football-data.org |
+| St. Louis Blues | `STL` | NHL API |
 | MLB Regular Season | `gameType: R`, `sportId: 1` | MLB StatsAPI |
 
 ---

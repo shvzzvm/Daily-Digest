@@ -1,0 +1,6 @@
+# YouTube channels for the daily digest. One channel ID per line, with a note after the #.
+# Channel IDs start with UC. To find one: open the channel on YouTube > click its description ("...more")
+# > Share channel > Copy channel ID.
+#
+# Example (remove the first # to turn it on):
+# UC_x5XG1OV2P6uZZ5FSM9Ttw   # Google for Developers
